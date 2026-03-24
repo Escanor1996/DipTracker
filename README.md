@@ -1,6 +1,6 @@
 # Portfolio Analytics Platform
 
-The Portfolio Analytics Platform is now built and fully operational in `/home/arka/code/diptip/portfolio-analytics`! 🎉
+The Portfolio Analytics Platform is now built and fully operational in `/diptip/portfolio-analytics`! 🎉
 
 ## What we built:
 
