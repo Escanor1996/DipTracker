@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { TrendingDown, TrendingUp, AlertTriangle } from 'lucide-react';
 
-export default function WatchlistItem({ ticker }: { ticker: string }) {
+export default function WatchlistItem({ ticker, duration }: { ticker: string, duration: string }) {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/asset/${ticker}`)
+    setLoading(true);
+    fetch(`/api/asset/${ticker}?window=${duration}`)
       .then(res => res.json())
       .then(d => {
         setData(d);
@@ -19,7 +20,7 @@ export default function WatchlistItem({ ticker }: { ticker: string }) {
         console.error(err);
         setLoading(false);
       });
-  }, [ticker]);
+  }, [ticker, duration]);
 
   if (loading) {
     return (

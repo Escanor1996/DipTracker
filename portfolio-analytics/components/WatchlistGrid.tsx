@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import WatchlistItem from './WatchlistItem';
 
-export default function WatchlistGrid() {
+export default function WatchlistGrid({ duration }: { duration: string }) {
   const [watchlist, setWatchlist] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,7 +36,7 @@ export default function WatchlistGrid() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {watchlist.map(item => (
-        <WatchlistItem key={item.id} ticker={item.ticker} />
+        <WatchlistItem key={item.id} ticker={item.ticker} duration={duration} />
       ))}
     </div>
   );

@@ -1,8 +1,13 @@
+'use client';
+
+import { useState } from 'react';
 import SearchBar from '@/components/SearchBar';
 import WatchlistGrid from '@/components/WatchlistGrid';
-import { Activity } from 'lucide-react';
+import { Activity, Clock } from 'lucide-react';
 
 export default function Home() {
+  const [duration, setDuration] = useState('5Y');
+
   return (
     <main className="min-h-screen bg-black text-white selection:bg-blue-500/30">
       {/* Hero Section */}
@@ -30,12 +35,34 @@ export default function Home() {
 
       {/* Dashboard Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold tracking-tight">Your Watchlist</h2>
-          <div className="h-px bg-gradient-to-r from-gray-800 to-transparent flex-1 ml-6"></div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+          <div className="flex items-center">
+            <h2 className="text-3xl font-bold tracking-tight">Your Watchlist</h2>
+            <div className="h-px bg-gradient-to-r from-gray-800 to-transparent w-24 ml-6 hidden md:block"></div>
+          </div>
+
+          <div className="flex items-center bg-gray-900/50 p-1 rounded-xl border border-gray-800 self-start md:self-auto">
+            <div className="flex items-center px-3 py-1 mr-2 text-gray-500">
+              <Clock className="w-4 h-4 mr-2" />
+              <span className="text-xs font-bold uppercase tracking-wider">Analysis Horizon</span>
+            </div>
+            {['1Y', '3Y', '5Y'].map((d) => (
+              <button
+                key={d}
+                onClick={() => setDuration(d)}
+                className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all ${
+                  duration === d 
+                    ? 'bg-blue-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)]' 
+                    : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                }`}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
         </div>
         
-        <WatchlistGrid />
+        <WatchlistGrid duration={duration} />
       </div>
 
       {/* Footer */}
