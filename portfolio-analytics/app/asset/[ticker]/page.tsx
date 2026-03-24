@@ -15,14 +15,16 @@ export default function AssetPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
+  const [window, setWindow] = useState('5Y');
   const [inWatchlist, setInWatchlist] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
     if (!ticker) return;
 
-    // Fetch Asset Data
-    fetch(`/api/asset/${ticker}`)
+    setLoading(true);
+    // Fetch Asset Data with duration
+    fetch(`/api/asset/${ticker}?window=${window}`)
       .then(res => res.json())
       .then(d => {
         if (d.error) setError(d.error);
@@ -42,7 +44,7 @@ export default function AssetPage() {
           setInWatchlist(true);
         }
       });
-  }, [ticker]);
+  }, [ticker, window]);
 
   const toggleWatchlist = async () => {
     setActionLoading(true);
@@ -64,7 +66,7 @@ export default function AssetPage() {
     setActionLoading(false);
   };
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center">
         <Activity className="w-12 h-12 text-blue-500 animate-pulse mb-4" />
@@ -73,7 +75,7 @@ export default function AssetPage() {
     );
   }
 
-  if (error || !data) {
+  if (error || (!data && !loading)) {
     return (
       <div className="min-h-screen bg-black text-white p-8 max-w-4xl mx-auto">
         <Link href="/" className="inline-flex items-center text-gray-400 hover:text-white mb-8 transition-colors">
@@ -140,13 +142,36 @@ export default function AssetPage() {
         
         {/* Main Content: Chart */}
         <div className="lg:col-span-2 space-y-8">
-          <div className="p-6 rounded-3xl bg-gray-900 border border-gray-800 shadow-2xl">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold">Price Action (1Y)</h2>
-              <div className="text-sm text-gray-400">
-                52W High: <span className="text-white">₹{data.high52wk?.toFixed(2)}</span>
-                <span className="mx-2">|</span>
-                Drop: <span className="text-red-400">{data.dropPercent?.toFixed(2)}%</span>
+          <div className="p-6 rounded-3xl bg-gray-900 border border-gray-800 shadow-2xl relative">
+            {loading && (
+              <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px] z-10 rounded-3xl flex items-center justify-center">
+                <Activity className="w-8 h-8 text-blue-500 animate-spin" />
+              </div>
+            )}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+              <div>
+                <h2 className="text-xl font-bold">Price Action ({window})</h2>
+                <div className="text-sm text-gray-400 mt-1">
+                  52W High: <span className="text-white">₹{data.high52wk?.toFixed(2)}</span>
+                  <span className="mx-2">|</span>
+                  Drop from High: <span className="text-red-400">{data.dropPercent?.toFixed(2)}%</span>
+                </div>
+              </div>
+              
+              <div className="flex bg-black p-1 rounded-xl border border-gray-800">
+                {['1Y', '3Y', '5Y'].map((w) => (
+                  <button
+                    key={w}
+                    onClick={() => setWindow(w)}
+                    className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all ${
+                      window === w 
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' 
+                      : 'text-gray-500 hover:text-gray-300'
+                    }`}
+                  >
+                    {w}
+                  </button>
+                ))}
               </div>
             </div>
             {data.chartData && <Chart data={data.chartData} currentPrice={data.currentPrice} />}
