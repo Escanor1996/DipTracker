@@ -1,0 +1,14 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Watchlist {
+  id        String   @id @default(uuid())
+  ticker    String   @unique
+  addedAt   DateTime @default(now())
+}
