@@ -1,8 +1,20 @@
+'use client';
+
+import { useState } from 'react';
 import SearchBar from '@/components/SearchBar';
 import WatchlistGrid from '@/components/WatchlistGrid';
-import { Activity } from 'lucide-react';
+import { Activity, Clock, ArrowUpDown } from 'lucide-react';
 
 export default function Home() {
+  const [duration, setDuration] = useState('5Y');
+  const [sortOrder, setSortOrder] = useState<'none' | 'asc' | 'desc'>('none');
+
+  const toggleSort = () => {
+    if (sortOrder === 'none') setSortOrder('desc');
+    else if (sortOrder === 'desc') setSortOrder('asc');
+    else setSortOrder('none');
+  };
+
   return (
     <main className="min-h-screen bg-black text-white selection:bg-blue-500/30">
       {/* Hero Section */}
@@ -30,12 +42,52 @@ export default function Home() {
 
       {/* Dashboard Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold tracking-tight">Your Watchlist</h2>
-          <div className="h-px bg-gradient-to-r from-gray-800 to-transparent flex-1 ml-6"></div>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-10 gap-6">
+          <div className="flex items-center">
+            <h2 className="text-3xl font-bold tracking-tight">Your Watchlist</h2>
+            <div className="h-px bg-gradient-to-r from-gray-800 to-transparent w-24 ml-6 hidden md:block"></div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Sort Toggle */}
+            <button
+              onClick={toggleSort}
+              className={`flex items-center px-4 py-2 rounded-xl border transition-all duration-300 ${
+                sortOrder !== 'none' 
+                  ? 'bg-blue-600/10 border-blue-500/50 text-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.1)]' 
+                  : 'bg-gray-900/50 border-gray-800 text-gray-400 hover:border-gray-700'
+              }`}
+            >
+              <ArrowUpDown className={`w-4 h-4 mr-2 transition-transform duration-500 ${sortOrder === 'asc' ? 'rotate-180' : ''}`} />
+              <span className="text-sm font-bold uppercase tracking-wider">
+                {sortOrder === 'none' ? 'Sort by Score' : sortOrder === 'desc' ? 'High to Low' : 'Low to High'}
+              </span>
+            </button>
+
+            {/* Horizon Toggle */}
+            <div className="flex items-center bg-gray-900/50 p-1 rounded-xl border border-gray-800">
+              <div className="flex items-center px-3 py-1 mr-2 text-gray-500">
+                <Clock className="w-4 h-4 mr-2" />
+                <span className="text-xs font-bold uppercase tracking-wider">Horizon</span>
+              </div>
+              {['1Y', '3Y', '5Y'].map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setDuration(d)}
+                  className={`px-4 py-1.5 rounded-lg text-sm font-bold transition-all ${
+                    duration === d 
+                      ? 'bg-blue-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)]' 
+                      : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         
-        <WatchlistGrid />
+        <WatchlistGrid duration={duration} sortOrder={sortOrder} />
       </div>
 
       {/* Footer */}
